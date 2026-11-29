@@ -11,9 +11,13 @@ router.post('/register', async (req, res) => {
   try {
     const { username, email, password, setupKey } = req.body
 
-    if (!process.env.ADMIN_SETUP_KEY ||
-        setupKey !== process.env.ADMIN_SETUP_KEY) {
-      return res.status(403).json({ message: 'Invalid setup key' })
+    if (
+      !process.env.ADMIN_SETUP_KEY ||
+      setupKey !== process.env.ADMIN_SETUP_KEY
+    ) {
+      return res.status(403).json({
+        message: 'Invalid setup key'
+      })
     }
 
     if (!username || !email || !password || password.length < 12) {
@@ -41,10 +45,11 @@ router.post('/register', async (req, res) => {
       username: admin.username
     })
   } catch (error) {
-     
     console.error('Admin registration error:', error)
-   
-    res.status(500).json({ message: 'Registration failed' })
+
+    res.status(500).json({
+      message: 'Registration failed'
+    })
   }
 })
 
@@ -53,10 +58,17 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body
 
-    const admin = await Admin.findOne({ email: email?.toLowerCase() })
+    const admin = await Admin.findOne({
+      email: email?.toLowerCase()
+    })
 
-    if (!admin || !(await bcrypt.compare(password || '', admin.password))) {
-      return res.status(401).json({ message: 'Invalid email or password' })
+    if (
+      !admin ||
+      !(await bcrypt.compare(password || '', admin.password))
+    ) {
+      return res.status(401).json({
+        message: 'Invalid email or password'
+      })
     }
 
     const token = jwt.sign(
@@ -71,7 +83,11 @@ router.post('/login', async (req, res) => {
       username: admin.username
     })
   } catch (error) {
-    res.status(500).json({ message: 'Login failed' })
+    console.error('Admin login error:', error)
+
+    res.status(500).json({
+      message: 'Login failed'
+    })
   }
 })
 
